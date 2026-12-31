@@ -51,3 +51,11 @@ console.log('¡Empaquetado completado!');
 
 // Generar también el bundle standalone para abrir index.html directamente (file://)
 require('./build-standalone.js');
+
+// Mantener sincronizado el bundle standalone dentro de www (modo file:// y caché offline)
+try {
+    fs.copyFileSync(path.join(projectRoot, 'standalone-app.js'), path.join(wwwDir, 'standalone-app.js'));
+    console.log('Copiado: standalone-app.js');
+} catch (e) {
+    console.warn('No se pudo copiar standalone-app.js a www:', e.message);
+}

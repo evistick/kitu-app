@@ -1,10 +1,27 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-ui-style="liquid">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Kitu - Servicios Profesionales</title>
-    <meta name="description" content="Encuentra profesionales de mantenimiento a domicilio de forma instantánea.">
+    <title>Kitu - Servicios y Viajes</title>
+    <meta name="description" content="Encuentra profesionales de mantenimiento a domicilio y pide un viaje en carro con la ruta óptima por calles.">
+
+    <!-- Apply saved UI style immediately before CSS paints (no flash) -->
+    <script>
+        (function () {
+            try {
+                var s = localStorage.getItem('kitu_ui_style');
+                if (s !== 'liquid' && s !== 'classic') s = 'liquid';
+                document.documentElement.setAttribute('data-ui-style', s);
+            } catch (e) {
+                document.documentElement.setAttribute('data-ui-style', 'liquid');
+            }
+        })();
+    </script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="shortcut icon" type="image/png" href="icons/icon-192.png">
 
     <!-- PWA - Android -->
     <meta name="theme-color" content="#000000">
@@ -25,7 +42,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet">
 
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -35,30 +52,61 @@
 </head>
 <body>
     <!-- Toast Notifications Container -->
-    <div id="toast-container" class="toast-container"></div>
+    <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
     <div id="app" class="app-container">
-        <!-- Fake iOS Status Bar (PC only) -->
+        <!-- Ambient refractive backdrop (Liquid Glass mode only) -->
+        <div class="liquid-ambient" aria-hidden="true">
+            <span class="ambient-orb orb-1"></span>
+            <span class="ambient-orb orb-2"></span>
+            <span class="ambient-orb orb-3"></span>
+        </div>
+
+        <!-- Fake iOS Status Bar (PC preview frame only) -->
         <div class="status-bar" id="status-bar">
             <span class="status-bar-left" id="status-time">9:41</span>
-            <span class="status-bar-right">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+            <span class="dynamic-island" aria-hidden="true">
+                <span class="di-camera"></span>
+            </span>
+            <span class="status-bar-right" aria-hidden="true">
+                <svg class="sb-signal" viewBox="0 0 18 12" fill="currentColor">
+                    <rect x="0" y="7.5" width="3" height="4.5" rx="0.9"/>
+                    <rect x="4.8" y="5.5" width="3" height="6.5" rx="0.9"/>
+                    <rect x="9.6" y="3" width="3" height="9" rx="0.9"/>
+                    <rect x="14.4" y="0.5" width="3" height="11.5" rx="0.9"/>
+                </svg>
+                <svg class="sb-wifi" viewBox="0 0 16 12" fill="currentColor">
+                    <path d="M8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.6-2a5.4 5.4 0 0 1 7.2 0 .75.75 0 0 0 1-1.12 6.9 6.9 0 0 0-9.2 0 .75.75 0 0 0 1 1.12zm-2.9-2.8a9.5 9.5 0 0 1 13 0 .75.75 0 1 0 1-1.1 11 11 0 0 0-15 0 .75.75 0 0 0 1 1.1z"/>
+                </svg>
+                <svg class="sb-battery" viewBox="0 0 26 12" fill="none">
+                    <rect x="0.75" y="0.75" width="21.5" height="10.5" rx="3" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+                    <rect x="2.6" y="2.6" width="16.5" height="6.8" rx="1.6" fill="currentColor"/>
+                    <path d="M23.7 4.1v3.8a1.4 1.4 0 0 0 0-3.8z" fill="currentColor" fill-opacity="0.45"/>
+                </svg>
             </span>
         </div>
 
         <header id="app-header" class="app-header" style="display:none;"></header>
 
+        <!-- Aviso de conexión (se muestra automáticamente sin internet) -->
+        <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.5M6.2 7.2A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Sin conexión · Estás usando Kitu en modo offline</span></div>
+
         <main id="view-container" class="view-content">
             <div class="loading-screen">
-                <svg viewBox="0 0 100 100" class="logo-k large spinning">
-                    <path d="M30 20 L30 80 M30 50 L70 20 M30 50 L70 80" stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none" />
-                </svg>
-                <p>Cargando...</p>
+                <div class="loading-logo-wrap">
+                    <svg viewBox="0 0 100 100" class="logo-k large ios-logo-pulse">
+                        <path d="M30 20 L30 80 M30 50 L70 20 M30 50 L70 80" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none" />
+                    </svg>
+                </div>
+                <div class="ios-spinner" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                </div>
             </div>
         </main>
 
         <nav id="app-nav" class="app-nav" style="display:none;"></nav>
+        <div class="ios-home-indicator" aria-hidden="true"></div>
     </div>
 
     <!-- Leaflet JS -->

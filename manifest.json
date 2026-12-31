@@ -1,14 +1,14 @@
 {
-    "name": "Kitu - Servicios de Mantenimiento",
+    "name": "Kitu - Servicios y Viajes",
     "short_name": "Kitu",
-    "description": "Plataforma ultra-minimalista para servicios profesionales a domicilio.",
+    "description": "Servicios profesionales a domicilio y viajes en carro con la ruta óptima por calles.",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",
     "background_color": "#000000",
     "theme_color": "#000000",
     "orientation": "portrait",
-    "categories": ["lifestyle", "utilities"],
+    "categories": ["lifestyle", "utilities", "travel"],
     "lang": "es",
     "dir": "ltr",
     "icons": [
@@ -23,6 +23,22 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Pedir un viaje",
+            "short_name": "Viajes",
+            "description": "Abre Kitu Viajes para pedir un carro",
+            "url": "./index.html?view=rides",
+            "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+        },
+        {
+            "name": "Servicios del hogar",
+            "short_name": "Servicios",
+            "description": "Abre el catálogo de servicios",
+            "url": "./index.html?view=home",
+            "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
         }
     ]
 }

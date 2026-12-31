@@ -81,6 +81,8 @@ create table public.service_requests (
     payment_intent_id text,
     rating numeric(2,1) check (rating >= 1.0 and rating <= 5.0),
     review text,
+    client_rating numeric(2,1) check (client_rating >= 1.0 and client_rating <= 5.0),
+    client_review text,
     created_at timestamp with time zone default timezone('utc'::text, now()) not null,
     updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
